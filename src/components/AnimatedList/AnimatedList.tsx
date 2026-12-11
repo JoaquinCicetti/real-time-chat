@@ -1,105 +1,85 @@
-import React, { useState, useRef, useEffect, useContext } from 'react';
-import posed, { PoseGroup } from 'react-pose';
-import { Message, MessageContext } from '../../contexts/messages';
+import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { formatTime, isImageUrl } from '../../chat/commands';
+import { Message } from '../../data/messageStore';
 import './AnimatedList.scss';
 
 interface Props {
-    status: string;
-    messages: Array<Message>;
+    name: string;
+    messages: Message[];
     deleteMessage: (id: string) => void;
 }
 
-const AnimatedItem = posed.ul({
-    exit: { opacity: 0, height: 0 },
-    enter: {
-        opacity: 1,
-        height: 'auto',
-    },
-    unselected: {
-        position: 'static',
-        width: '100%',
-        height: 'auto',
-        flip: true,
-    },
-    selected: {
-        position: 'fixed',
-        width: '100%',
-        left: 0,
-        bottom: 0,
-        flip: true,
-    },
-});
+const HIDDEN = { opacity: 0, height: 0 };
+const SHOWN = { opacity: 1, height: 'auto' };
 
-const AnimatedList: React.FC<Props> = ({ messages, status, deleteMessage }) => {
-    const [selected, setSelected] = useState<string>();
-    const { name } = useContext(MessageContext);
-    // this ref saves the length of the messages array
-    const prevSizeRef = useRef(0);
-    const listRef = useRef(null);
+function AnimatedList({ name, messages, deleteMessage }: Props) {
+    const [selected, setSelected] = useState<string | null>(null);
+    const previousCount = useRef(0);
+    const end = useRef<HTMLSpanElement>(null);
+
     const onSelectMessage = (id: string) => {
         if (selected === id) {
-            setSelected('id');
+            setSelected(null);
             deleteMessage(id);
-        } else {
-            setSelected(id);
+            return;
         }
+        setSelected(id);
     };
-    const isAnImageURL = (body: string = ''): boolean => {
-        return /(https?:\/\/.*\.(?:png|jpg))/.test(body);
-    };
-    // moment is to big
-    const formatDate = (date: string) => {
-        const asDate = new Date(date);
-        const minutes = asDate.getMinutes();
-        const hours = asDate.getHours();
-        return `${hours}:${minutes < 10 ? `0${minutes}` : minutes}`;
-    };
+
     useEffect(() => {
-        if (listRef && messages.length && prevSizeRef.current < messages.length) {
-            listRef.current.scrollIntoView({ behavior: 'smooth' });
+        const hasNewMessage = messages.length > previousCount.current;
+        if (hasNewMessage) {
+            end.current?.scrollIntoView({ behavior: 'smooth' });
         }
-        prevSizeRef.current = messages.length;
-    }, [messages, listRef]);
+        previousCount.current = messages.length;
+    }, [messages]);
+
     return (
-        <div className="list">
-            <PoseGroup>
-                {messages.map((message: Message) => {
-                    const { id, body, date, user } = message;
-                    const pose = isAnImageURL(body)
-                        ? selected === id
-                            ? 'selected'
-                            : 'unselected'
-                        : 'enter';
+        <ul className="list" aria-live="polite">
+            <AnimatePresence initial={false}>
+                {messages.map(({ id, body, date, user }) => {
+                    const isImage = isImageUrl(body);
+                    const isSelected = selected === id;
+                    const isOwn = name === user;
+                    const classes = ['message', isSelected ? 'selected' : '', isOwn ? 'own' : ''];
+                    const hint = isSelected ? 'Press again to delete' : 'Press to select';
+
                     return (
-                        <AnimatedItem
-                            pose={pose}
-                            className={`message ${
-                                selected === id && !isAnImageURL(body) ? 'selected' : ''
-                            } ${name === user ? 'own' : ''}`}
-                            key={`message${id}`}>
-                            <div className={`content `} onClick={() => onSelectMessage(id)}>
-                                <p className="header">
+                        <motion.li
+                            key={id}
+                            className={classes.join(' ')}
+                            initial={HIDDEN}
+                            animate={SHOWN}
+                            exit={HIDDEN}
+                        >
+                            <button
+                                type="button"
+                                className="content"
+                                title={hint}
+                                onClick={() => onSelectMessage(id)}
+                            >
+                                <span className="header">
                                     <span className="user">{user}</span>
-                                    <span className="date">{formatDate(date)} Hs.</span>
-                                </p>
-                                {isAnImageURL(body) ? (
+                                    <span className="date">{formatTime(date)} Hs.</span>
+                                </span>
+                                {isImage ? (
                                     <img
-                                        src={body}
-                                        alt="This message is an URL "
+                                        src={body.trim()}
+                                        alt={`Sent by ${user}`}
                                         className="isAnImage"
                                     />
                                 ) : (
-                                    <p className="body">{body}</p>
-                                )}{' '}
-                            </div>
-                        </AnimatedItem>
+                                    <span className="body">{body}</span>
+                                )}
+                            </button>
+                        </motion.li>
                     );
                 })}
-            </PoseGroup>
-            <span className="dummy" ref={listRef} />
-            {status === 'fetching' && <p>fetching</p>}
-        </div>
+            </AnimatePresence>
+            <span className="dummy" ref={end} />
+        </ul>
     );
-};
+}
 
 export default AnimatedList;

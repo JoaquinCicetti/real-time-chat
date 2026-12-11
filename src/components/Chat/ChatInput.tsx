@@ -1,49 +1,61 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { MorphingIcon } from '..';
+import { ChangeEvent, FormEvent, useRef, useState } from 'react';
+import MorphingIcon from '../MorphingIcon/MorphingIcon';
 import './ChatInput.scss';
 
 interface Props {
     push: (message: string) => void;
+    onTyping: () => void;
 }
-const ChatInput: React.FC<Props> = ({ push }) => {
-    const [message, setMessage] = useState('');
-    const inputRef = useRef<HTMLInputElement>(null);
 
-    const onInputChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
-        const value = event.target.value;
-        setMessage(value);
+const MAX_MESSAGE_LENGTH = 500;
+const TYPING_SIGNAL_EVERY_MS = 1000;
+
+function ChatInput({ push, onTyping }: Props) {
+    const [message, setMessage] = useState('');
+    const input = useRef<HTMLInputElement>(null);
+    const lastTypingSignal = useRef(0);
+    const hasText = message.trim().length > 0;
+
+    const signalTyping = () => {
+        const now = Date.now();
+        const isTooSoon = now - lastTypingSignal.current < TYPING_SIGNAL_EVERY_MS;
+        if (isTooSoon) {
+            return;
+        }
+        lastTypingSignal.current = now;
+        onTyping();
     };
-    const onKeyPress = (event: React.KeyboardEvent<HTMLInputElement>) => {
-        if (event.key === 'Enter' && message) {
+
+    const onInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+        setMessage(event.target.value);
+        signalTyping();
+    };
+
+    const send = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (hasText) {
             push(message);
             setMessage('');
         }
+        input.current?.focus();
     };
-    const clearInput = (event: React.MouseEvent<HTMLButtonElement, MouseEvent>): void => {
-        if (message) {
-            push(message);
-            setMessage('');
-        } else {
-            if (inputRef && inputRef.current !== null) inputRef.current.focus();
-        }
-    };
-    useEffect(() => {
-        if (inputRef && inputRef.current !== null) inputRef.current.focus();
-    }, []);
+
     return (
-        <div className="chatInput">
+        <form className="chatInput" onSubmit={send}>
             <input
+                aria-label="Message"
                 placeholder="\name [your name]"
                 value={message}
+                maxLength={MAX_MESSAGE_LENGTH}
                 onChange={onInputChange}
-                ref={inputRef}
-                onKeyPress={onKeyPress}
+                ref={input}
+                autoFocus
             />
-            <button title="Send" className="sendButton" onClick={clearInput}>
-                <MorphingIcon icon={message ? 'send' : 'chat'} />
+            <button type="submit" title="Send" className="sendButton">
+                <MorphingIcon icon={hasText ? 'send' : 'chat'} />
             </button>
-        </div>
+        </form>
     );
-};
+}
 
 export default ChatInput;

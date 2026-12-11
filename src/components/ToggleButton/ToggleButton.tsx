@@ -1,24 +1,29 @@
-import React from 'react';
-import { MorphingIcon } from '../';
+import MorphingIcon, { IconName } from '../MorphingIcon/MorphingIcon';
 import './ToggleButton.scss';
 
 interface Props {
     checked: boolean;
     toggle: () => void;
-    checkedIcon: string;
-    uncheckedIcon: string;
+    label: string;
+    checkedIcon: IconName;
+    uncheckedIcon: IconName;
     big?: boolean;
 }
-const ToggleButton: React.FC<Props> = ({ checked, toggle, checkedIcon, uncheckedIcon, big }) => {
-    const handleChange = (event: React.MouseEvent<HTMLButtonElement, MouseEvent>): void => {
-        toggle();
-    };
+
+function ToggleButton({ checked, toggle, label, checkedIcon, uncheckedIcon, big }: Props) {
     const size = big ? 32 : 18;
+
     return (
-        <button onClick={handleChange} className={`toggleButton ${big ? 'big' : ''}`}>
+        <button
+            type="button"
+            onClick={toggle}
+            aria-label={label}
+            aria-pressed={checked}
+            className={`toggleButton ${big ? 'big' : ''}`}
+        >
             <MorphingIcon width={size} height={size} icon={checked ? checkedIcon : uncheckedIcon} />
         </button>
     );
-};
+}
 
 export default ToggleButton;

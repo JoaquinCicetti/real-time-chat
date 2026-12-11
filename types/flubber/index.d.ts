@@ -1,3 +1,6 @@
 declare module 'flubber' {
-    export function interpolate(from: number, to: number): any;
+    interface Options {
+        maxSegmentLength?: number;
+    }
+    export function interpolate(from: string, to: string, options?: Options): (t: number) => string;
 }

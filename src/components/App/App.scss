@@ -1,8 +1,7 @@
-@import '../../themify.scss';
-@import '../../theme.scss';
+@use '../../themify' as *;
 
 .container {
-    height: 900px;
+    height: min(900px, 100dvh);
     max-width: 420px;
     width: 100%;
     margin: auto;
@@ -53,9 +52,8 @@
                     background-color: themed('lightPrimaryColor');
                 }
             }
-            &:active,
-            &:focus {
-                outline: none;
+            &:focus-visible {
+                outline: 2px solid $primaryColor;
             }
         }
     }
@@ -88,7 +86,6 @@
 
         &::after {
             left: 100%;
-            margin-right: corner-sizepx;
             background-image: radial-gradient(
                 circle at 100% 100%,
                 transparent 16 - 1px,
@@ -131,12 +128,12 @@ p {
 .theme-light {
     background-color: $primaryColor;
     display: flex;
-    height: 100vh;
+    height: 100dvh;
 }
 @media (max-width: 480px) {
     .container {
         width: 100%;
-        height: calc(100vh - 24px);
+        height: 100dvh;
         border-radius: 0;
         .welcome {
             margin: 2em 0.5em 0;

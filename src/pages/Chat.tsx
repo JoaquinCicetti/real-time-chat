@@ -1,31 +1,35 @@
-import React, { useContext } from 'react';
-import { Redirect, useLocation } from 'react-router-dom';
 import { AnimatedList, ChatInput } from '../components';
+import { useMessages, useTypingPeers } from '../hooks';
 import './styles.scss';
-import { MessageContext } from '../contexts/messages';
-const Chat: React.FC = () => {
-    const { push, messages, status, name, deleteMessage } = useContext(MessageContext);
-    const location = useLocation();
-    return location && (location.pathname === `/chat` || location.pathname === `/`) ? (
+
+function typingLine(peers: string[]): string {
+    if (peers.length === 0) {
+        return '';
+    }
+    const verb = peers.length === 1 ? 'is' : 'are';
+    return `${peers.join(', ')} ${verb} typing…`;
+}
+
+function Chat() {
+    const { push, messages, name, deleteMessage, store } = useMessages();
+    const typingPeers = useTypingPeers(store, messages);
+
+    return (
         <div className="chat">
             <div className="intro">
                 <p>
-                    Hi! <span className="name">{name}</span> 
+                    Hi! <span className="name">{name}</span>
                 </p>
-                <p>You don't need refresh to see the changes... </p>
+                <p>You don't need to refresh to see the changes...</p>
                 <p>(open it in two windows) 👀</p>
             </div>
-            <AnimatedList deleteMessage={deleteMessage} messages={messages} status={status} />
-            <ChatInput push={push} />
+            <AnimatedList name={name} deleteMessage={deleteMessage} messages={messages} />
+            <p className="typing" aria-live="polite">
+                {typingLine(typingPeers)}
+            </p>
+            <ChatInput push={push} onTyping={() => store.announceTyping(name)} />
         </div>
-    ) : (
-        <Redirect
-            to={{
-                pathname: `/info`,
-                state: { from: location },
-            }}
-        />
     );
-};
+}
 
 export default Chat;
