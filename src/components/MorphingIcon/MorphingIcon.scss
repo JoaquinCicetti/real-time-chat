@@ -1,4 +1,4 @@
-@import '../../themify.scss';
+@use '../../themify' as *;
 
 .morphingIcon {
     @include themify($themes) {
@@ -9,7 +9,7 @@
     &:focus {
         outline: none;
     }
-    .icon{
+    .icon {
         margin: auto;
         text-align: center;
     }

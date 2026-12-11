@@ -1,40 +1,54 @@
-import React from 'react';
-import posed from 'react-pose';
-import { tween } from 'popmotion';
 import { interpolate } from 'flubber';
+import { animate } from 'motion';
+import { useEffect, useRef, useState } from 'react';
 import Icons from './Icons';
 import './MorphingIcon.scss';
 
-type Transition = ({ from, to }: { from: number; to: number }) => any;
-
-const morphTransition: Transition = ({ from, to }) =>
-    tween({
-        from: 0,
-        to: 1,
-        duration: 250,
-    }).pipe(interpolate(from, to));
-
-    const Paths = Object.entries(Icons).reduce((paths, [name, path]) => {
-    const icon = {
-        d: path,
-        transition: morphTransition,
-    };
-    return { ...paths, [name]: icon };
-}, {});
-
-const Icon = posed.path(Paths);
+export type IconName = keyof typeof Icons;
 
 interface Props {
-    icon: string;
+    icon: IconName;
     width?: number;
     height?: number;
 }
-const MorphingIcon: React.FC<Props> = ({ icon, height, width }) => {
+
+const MORPH_SECONDS = 0.25;
+
+function MorphingIcon({ icon, height, width }: Props) {
+    const [firstShape] = useState(Icons[icon]);
+    const path = useRef<SVGPathElement>(null);
+    const shownShape = useRef(firstShape);
+
+    useEffect(() => {
+        const target = Icons[icon];
+        const start = shownShape.current;
+        if (start === target) {
+            return;
+        }
+        const shapeAt = interpolate(start, target, { maxSegmentLength: 2 });
+        const show = (shape: string) => {
+            shownShape.current = shape;
+            path.current?.setAttribute('d', shape);
+        };
+        const morph = animate(0, 1, {
+            duration: MORPH_SECONDS,
+            onUpdate: progress => show(shapeAt(progress)),
+            onComplete: () => show(target),
+        });
+        return () => morph.stop();
+    }, [icon]);
+
     return (
-        <svg className="morphingIcon" width={width} height={height} viewBox="0 0 64 64">
-            <Icon pose={icon} />
+        <svg
+            className="morphingIcon"
+            width={width}
+            height={height}
+            viewBox="0 0 64 64"
+            aria-hidden="true"
+        >
+            <path ref={path} d={firstShape} />
         </svg>
     );
-};
+}
 
 export default MorphingIcon;

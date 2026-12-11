@@ -1,5 +1,4 @@
-@import '../../themify.scss';
-@import '../../theme.scss';
+@use '../../themify' as *;
 .list {
     display: flex;
     flex-direction: column;
@@ -9,6 +8,9 @@
     overflow-y: auto;
     overflow-x: hidden;
     margin: 0.5em 0;
+    padding: 0;
+    width: 100%;
+    list-style: none;
     z-index: 2;
     .message.own {
         align-items: flex-end;
@@ -22,9 +24,7 @@
         display: flex;
         flex-direction: column;
         width: 100%;
-        ul{
-            overflow-x: hidden;
-        }
+        overflow: hidden;
         .content {
             position: relative;
             display: flex;
@@ -37,9 +37,11 @@
             justify-content: flex-start;
             flex-direction: column;
             cursor: pointer;
-            &:focus,
-            &:active {
-                outline: none;
+            font: inherit;
+            text-align: left;
+            &:focus-visible {
+                outline: 2px solid $primaryColor;
+                outline-offset: 2px;
             }
             &::after {
                 text-align: center;
@@ -92,6 +94,7 @@
             }
             .body {
                 padding: 0.5em 0 0;
+                overflow-wrap: anywhere;
             }
         }
     }
@@ -109,7 +112,7 @@
             .isAnImage {
                 width: 100%;
                 max-width: 420px;
-                z-index: 9999999999;
+                z-index: 3;
             }
         }
     }

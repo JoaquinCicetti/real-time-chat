@@ -1,108 +1,60 @@
-import React, { useState, useEffect } from 'react';
-import app from 'firebase/app';
-import 'firebase/auth';
-import 'firebase/firestore';
-import config from '../configs/firebase';
+import { createContext, ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { nameFromCommand } from '../chat/commands';
+import { browserTabChannel, createLocalMessageStore } from '../data/localMessageStore';
+import { Message, MessageStore } from '../data/messageStore';
 
-export interface Message {
-    id: string;
-    user: string;
-    body: string;
-    date: string;
-}
-interface MessageContext {
+const NAME_KEY = 'real-time-chat:name';
+const DEFAULT_NAMES = ['Chile', 'Ivito', 'Joaco', 'Mauri', 'Migue', 'Toti'];
+
+interface MessageContextValue {
     name: string;
-    status: string;
-    messages: Array<Message>;
-    push: (message: string) => void;
+    messages: Message[];
+    store: MessageStore;
+    push: (text: string) => void;
     deleteMessage: (id: string) => void;
 }
-const getRandonName = (): string => {
-    const names = ['Chile', 'Ivito', 'Joaco', 'Mauri', 'Migue', 'Toti'];
-    const randomIndex = Math.floor(Math.random() * names.length);
 
-    return names[randomIndex];
-};
+function rememberedName(): string {
+    const saved = localStorage.getItem(NAME_KEY);
+    if (saved) {
+        return saved;
+    }
+    const randomIndex = Math.floor(Math.random() * DEFAULT_NAMES.length);
+    return DEFAULT_NAMES[randomIndex];
+}
 
-const voidContext: MessageContext = {
-    name: '',
-    status: '',
-    messages: [],
-    push: (message: string) => console.warn('Firebase not initialized'),
-    deleteMessage: (id: string) => console.warn('Firebase not initialized'),
-};
-const MessageContext = React.createContext<MessageContext>(voidContext);
+const MessageContext = createContext<MessageContextValue | null>(null);
 
-const MessageProvider: React.FC = ({ children }) => {
-    const [status, setStatus] = useState('initalizing');
-    const [name, setName] = useState(getRandonName());
-    const [messages, setMessages] = useState<Array<Message>>([]);
+function MessageProvider({ children }: { children: ReactNode }) {
+    const store = useMemo(() => {
+        const channel = browserTabChannel('real-time-chat');
+        return createLocalMessageStore(localStorage, channel);
+    }, []);
+    const [name, setName] = useState(rememberedName);
+    const [messages, setMessages] = useState(store.read);
 
-    const push = (body: string) => {
-        // check if is a name change
-        const match = /\\name ([A-Za-z.]*)/.exec(body);
-        if (match) {
-            const newName = match[1];
-            console.log(newName)
-            setName(newName.substring(0, 20));
-            return;
-        }
+    useEffect(() => store.subscribe(setMessages), [store]);
 
-        const newMessage = { user: name, body, date: new Date().getTime() };
-        let collectionRef = app.firestore().collection('real-time-chat');
-        collectionRef.add(newMessage).catch(e => {
-            setStatus(`Could not push a new message`);
-        });
-    };
-    const deleteMessage = async (id: string) => {
-        try {
-            await app
-                .firestore()
-                .collection('real-time-chat')
-                .doc(id)
-                .delete();
-        } catch (e) {
-            console.error('Could not delete this message');
-        }
-    };
-    // load last theme
-    useEffect(() => {
-        setStatus('fetching');
-        let unsubscribe = () => console.warn('fake unsuscribe');
-        try {
-            app.initializeApp(config);
-            const query = app
-                .firestore()
-                .collection('real-time-chat')
-                .orderBy('date');
-            unsubscribe = query.onSnapshot(
-                querySnapshot => {
-                    const newMessages = [];
-                    querySnapshot.forEach(doc => {
-                        newMessages.push({ ...doc.data(), id: doc.id });
-                    });
-                    setMessages(newMessages);
-                    setStatus('fetched');
-                },
-                err => {
-                    setStatus(err.message);
-                    console.error(`Encountered error: ${err}`);
-                },
-            );
-        } catch (err) {
-            console.error(err);
-        }
-        // clear this listener.
-        return unsubscribe;
-    }, [setStatus, setMessages]);
-    const messageHandler = {
-        name,
-        status,
-        messages,
-        push,
-        deleteMessage,
-    };
-    return <MessageContext.Provider value={messageHandler}>{children}</MessageContext.Provider>;
-};
+    const push = useCallback(
+        (text: string) => {
+            const body = text.trim();
+            if (!body) {
+                return;
+            }
+            const newName = nameFromCommand(body);
+            if (newName) {
+                localStorage.setItem(NAME_KEY, newName);
+                setName(newName);
+                return;
+            }
+            store.add(name, body);
+        },
+        [store, name],
+    );
+
+    const value = { name, messages, store, push, deleteMessage: store.remove };
+
+    return <MessageContext.Provider value={value}>{children}</MessageContext.Provider>;
+}
 
 export { MessageContext, MessageProvider };

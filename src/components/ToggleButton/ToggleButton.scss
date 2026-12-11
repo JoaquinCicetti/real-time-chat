@@ -1,5 +1,4 @@
-@import '../../themify.scss';
-@import '../../theme.scss';
+@use '../../themify' as *;
 .toggleButton {
     width: fit-content;
     height: fit-content;
@@ -14,9 +13,9 @@
             background-color: themed('shadowColor');
         }
     }
-    &:active,
-    &:focus {
-        outline: none;
+    &:focus-visible {
+        outline: 2px solid $primaryColor;
+        outline-offset: 2px;
     }
 }
 .toggleButton.big {

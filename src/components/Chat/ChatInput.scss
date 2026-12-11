@@ -1,10 +1,9 @@
-@import '../../themify.scss';
-@import '../../theme.scss';
+@use '../../themify' as *;
 
 .chatInput {
     box-sizing: border-box;
     text-align: center;
-    position: sticky;
+    position: relative;
     width: 100%;
     margin: auto;
     padding: 0.5em 0;
@@ -14,7 +13,7 @@
     input {
         z-index: 0;
         box-sizing: border-box;
-        padding: 0 1em;
+        padding: 0 3em 0 1em;
         font-size: 1em;
         height: 42px;
         border-radius: 1.5em;
@@ -22,7 +21,9 @@
         box-shadow: none;
         border: none;
         outline-width: 0;
-        transition: color $animationTime ease, background-color $animationTime ease,
+        transition:
+            color $animationTime ease,
+            background-color $animationTime ease,
             border-color $animationTime ease;
         @include themify($themes) {
             background-color: themed('alternativeBackgroundColor');
@@ -53,9 +54,8 @@
                 background: themed('borderColor');
             }
         }
-        &:active,
-        &:focus {
-            outline: none;
+        &:focus-visible {
+            outline: 2px solid $primaryColor;
         }
     }
 }

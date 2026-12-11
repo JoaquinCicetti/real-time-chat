@@ -1,40 +1,54 @@
-import React from 'react';
-import { Redirect, useLocation } from 'react-router-dom';
+import packageInfo from '../../package.json';
 import './styles.scss';
 
-const Info: React.FC = () => {
-    const location = useLocation();
-    const urlPrefix = process.env.NODE_ENV === 'development' ? '' : '/real-time-chat/';
-    return location && location.pathname === `/info` ? (
+const SHOWN_DEPENDENCIES = ['react', 'react-router', 'motion', 'flubber'] as const;
+const SHOWN_TOOLS = ['vite', 'sass', 'typescript'] as const;
+
+function withoutRange(version: string) {
+    return version.replace(/^[\^~]/, '');
+}
+
+function Info() {
+    return (
         <div className="info">
             <div className="about">
+                <b className="appName">History</b>
+                <hr />
+                <p className="story">
+                    Built in October 2019 to try Firebase's real-time database: every message was a
+                    Firestore document and every open window heard about it. The Firebase project
+                    was later shut down, so since 2026 the same chat runs entirely in your browser
+                    and syncs between your own tabs.
+                </p>
                 <b className="appName">Dependencies</b>
                 <hr />
-                <p className="version">React: 16.10.2</p>
-                <p className="version">Firebase: 7.2.1</p>
-                <p className="version">Node-sass: 4.12.0</p>
-                <p className="version">React-pose: 4.0.9</p>
-                <p className="version">Popmotion: 8.7.0</p>
-                <p className="version">React-router-dom: 5.1.2</p>
-                <p className="version">Typescript: 3.6.4</p>
+                {SHOWN_DEPENDENCIES.map(name => (
+                    <p className="version" key={name}>
+                        {name}: {withoutRange(packageInfo.dependencies[name])}
+                    </p>
+                ))}
+                {SHOWN_TOOLS.map(name => (
+                    <p className="version" key={name}>
+                        {name}: {withoutRange(packageInfo.devDependencies[name])}
+                    </p>
+                ))}
                 <hr />
                 <a
                     className="repo"
                     href="https://github.com/JoaquinCicetti/real-time-chat"
                     target="_blank"
-                    rel="noopener noreferrer">
-                    <img alt="repository" src={`${urlPrefix}GitHub-Mark-32px.png`} />
+                    rel="noopener noreferrer"
+                >
+                    <img
+                        alt="Source on GitHub"
+                        src="/GitHub-Mark-32px.png"
+                        width={32}
+                        height={32}
+                    />
                 </a>
             </div>
         </div>
-    ) : (
-        <Redirect
-            to={{
-                pathname: `/chat`,
-                state: { from: location },
-            }}
-        />
     );
-};
+}
 
 export default Info;

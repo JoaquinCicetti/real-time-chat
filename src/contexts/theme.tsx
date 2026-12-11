@@ -1,34 +1,31 @@
-import React, { useState, useEffect } from 'react';
+import { createContext, ReactNode, useState } from 'react';
+
 enum Themes {
     dark = 'dark',
     light = 'light',
 }
-interface ThemeContext {
-    theme: Themes.dark | Themes.light;
-    setTheme: (theme: Themes.dark | Themes.light) => void;
+
+interface ThemeContextValue {
+    theme: Themes;
+    setTheme: (theme: Themes) => void;
 }
-const voidContext: ThemeContext = {
+
+const THEME_KEY = 'theme';
+
+function rememberedTheme(): Themes {
+    const saved = localStorage.getItem(THEME_KEY);
+    return saved === Themes.light ? Themes.light : Themes.dark;
+}
+
+const ThemeContext = createContext<ThemeContextValue>({
     theme: Themes.dark,
-    setTheme: theme => {},
-};
-const ThemeContext = React.createContext<ThemeContext>(voidContext);
+    setTheme: () => {},
+});
 
-const ThemeProvider: React.FC = ({ children }) => {
-    const [theme, setTheme] = useState(Themes.dark);
+function ThemeProvider({ children }: { children: ReactNode }) {
+    const [theme, setTheme] = useState(rememberedTheme);
 
-    const themeHandler = {
-        theme,
-        setTheme,
-    };
+    return <ThemeContext.Provider value={{ theme, setTheme }}>{children}</ThemeContext.Provider>;
+}
 
-    // load last theme
-    useEffect(() => {
-        if (localStorage) {
-            const loadedTheme = localStorage.getItem('theme');
-            if (loadedTheme === Themes.dark || loadedTheme === Themes.light) setTheme(loadedTheme);
-        }
-    }, []);
-    return <ThemeContext.Provider value={themeHandler}>{children}</ThemeContext.Provider>;
-};
-
-export { Themes, ThemeContext, ThemeProvider };
+export { THEME_KEY, Themes, ThemeContext, ThemeProvider };
