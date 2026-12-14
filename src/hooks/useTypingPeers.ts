@@ -3,7 +3,7 @@ import { Message, MessageStore } from '../data/messageStore';
 
 const QUIET_AFTER_MS = 2500;
 
-/** Names typing in other tabs. A name drops out when it sends or goes quiet. */
+/** Names typing on the other side. A name drops out when it sends or goes quiet. */
 function useTypingPeers(store: MessageStore, messages: Message[]): string[] {
     const [peers, setPeers] = useState<string[]>([]);
     const timers = useRef(new Map<string, number>());

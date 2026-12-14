@@ -1,0 +1,18 @@
+{
+    "compilerOptions": {
+        "target": "es2023",
+        "lib": ["ES2023", "DOM", "DOM.AsyncIterable"],
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
+        "types": ["node"],
+        "strict": true,
+        "skipLibCheck": true,
+        "noEmit": true,
+        "allowImportingTsExtensions": true,
+        "verbatimModuleSyntax": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "noFallthroughCasesInSwitch": true
+    },
+    "include": ["**/*.ts", "../shared/**/*.ts"]
+}

@@ -1,34 +1,19 @@
 import { ChangeEvent, FormEvent, useRef, useState } from 'react';
+import { MAX_MESSAGE_LENGTH } from '../../../shared/protocol';
 import MorphingIcon from '../MorphingIcon/MorphingIcon';
 import './ChatInput.scss';
 
 interface Props {
     push: (message: string) => void;
-    onTyping: () => void;
 }
 
-const MAX_MESSAGE_LENGTH = 500;
-const TYPING_SIGNAL_EVERY_MS = 1000;
-
-function ChatInput({ push, onTyping }: Props) {
+function ChatInput({ push }: Props) {
     const [message, setMessage] = useState('');
     const input = useRef<HTMLInputElement>(null);
-    const lastTypingSignal = useRef(0);
     const hasText = message.trim().length > 0;
-
-    const signalTyping = () => {
-        const now = Date.now();
-        const isTooSoon = now - lastTypingSignal.current < TYPING_SIGNAL_EVERY_MS;
-        if (isTooSoon) {
-            return;
-        }
-        lastTypingSignal.current = now;
-        onTyping();
-    };
 
     const onInputChange = (event: ChangeEvent<HTMLInputElement>) => {
         setMessage(event.target.value);
-        signalTyping();
     };
 
     const send = (event: FormEvent<HTMLFormElement>) => {

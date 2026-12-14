@@ -28,8 +28,8 @@ function AnimatedList({ name, messages, deleteMessage }: Props) {
     };
 
     useEffect(() => {
-        const hasNewMessage = messages.length > previousCount.current;
-        if (hasNewMessage) {
+        const wasDeletion = messages.length < previousCount.current;
+        if (!wasDeletion) {
             end.current?.scrollIntoView({ behavior: 'smooth' });
         }
         previousCount.current = messages.length;

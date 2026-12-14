@@ -20,14 +20,14 @@ function Chat() {
                 <p>
                     Hi! <span className="name">{name}</span>
                 </p>
-                <p>You don't need to refresh to see the changes...</p>
-                <p>(open it in two windows) 👀</p>
+                <p>You are texting Eco, a small model on my own server.</p>
+                <p>It remembers you by this browser's fingerprint. \forget erases you.</p>
             </div>
             <AnimatedList name={name} deleteMessage={deleteMessage} messages={messages} />
             <p className="typing" aria-live="polite">
                 {typingLine(typingPeers)}
             </p>
-            <ChatInput push={push} onTyping={() => store.announceTyping(name)} />
+            <ChatInput push={push} />
         </div>
     );
 }
