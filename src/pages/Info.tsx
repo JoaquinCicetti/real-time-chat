@@ -1,7 +1,14 @@
 import packageInfo from '../../package.json';
 import './styles.scss';
 
-const SHOWN_DEPENDENCIES = ['react', 'react-router', 'motion', 'flubber'] as const;
+const SHOWN_DEPENDENCIES = [
+    'react',
+    'react-router',
+    'motion',
+    'flubber',
+    'hono',
+    'postgres',
+] as const;
 const SHOWN_TOOLS = ['vite', 'sass', 'typescript'] as const;
 
 function withoutRange(version: string) {
@@ -17,8 +24,9 @@ function Info() {
                 <p className="story">
                     Built in October 2019 to try Firebase's real-time database: every message was a
                     Firestore document and every open window heard about it. The Firebase project
-                    was later shut down, so since 2026 the same chat runs entirely in your browser
-                    and syncs between your own tabs.
+                    was later shut down. Since December 2026 there is someone on the other side
+                    again: Eco, a small open model on my own server. It keeps what you tell it,
+                    under your browser's fingerprint, and brings it up when you come back.
                 </p>
                 <b className="appName">Dependencies</b>
                 <hr />

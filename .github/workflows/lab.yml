@@ -30,12 +30,7 @@ jobs:
             - run: pnpm check
             - run: pnpm build
 
-            - uses: actions/upload-artifact@v4
-              with:
-                  name: site
-                  path: dist
-
-    publish:
+    deploy:
         needs: check
         if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
         runs-on: ubuntu-latest
@@ -46,16 +41,9 @@ jobs:
               if: env.LAB_DEPLOY_TOKEN == ''
               run: echo "LAB_DEPLOY_TOKEN is not set, skipping"
 
-            - uses: actions/download-artifact@v4
-              if: env.LAB_DEPLOY_TOKEN != ''
-              with:
-                  name: site
-                  path: dist
-
-            - name: Publish to the lab
+            - name: Deploy through the lab
               if: env.LAB_DEPLOY_TOKEN != ''
               run: |
-                  tar -czf site.tgz -C dist .
-                  curl --fail-with-body -X PUT --data-binary @site.tgz \
+                  curl --fail-with-body -X POST \
                     -H "Authorization: Bearer $LAB_DEPLOY_TOKEN" \
-                    https://joaquincicetti.com.ar/api/static/real-time-chat
+                    https://joaquincicetti.com.ar/api/deploy/real-time-chat

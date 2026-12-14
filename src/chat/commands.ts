@@ -1,5 +1,7 @@
+import { MAX_NAME_LENGTH } from '../../shared/protocol';
+
 const NAME_COMMAND = /^\\name\s+(.+)$/;
-const MAX_NAME_LENGTH = 20;
+const FORGET_COMMAND = /^\\forget$/;
 const IMAGE_URL = /^https:\/\/\S+\.(?:png|jpe?g|gif|webp)(?:\?\S*)?$/i;
 
 /** `\name Ana` renames you; anything else is a message. */
@@ -10,6 +12,11 @@ export function nameFromCommand(text: string): string | null {
     }
     const name = match[1].trim().slice(0, MAX_NAME_LENGTH);
     return name || null;
+}
+
+/** `\forget` erases everything the server keeps about you. */
+export function isForgetCommand(text: string): boolean {
+    return FORGET_COMMAND.test(text.trim());
 }
 
 export function isImageUrl(body: string): boolean {

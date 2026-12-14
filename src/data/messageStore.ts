@@ -1,19 +1,16 @@
-export interface Message {
-    id: string;
-    user: string;
-    body: string;
-    date: number;
-}
+import type { Message } from '../../shared/protocol';
 
-export type MessagesListener = (messages: Message[]) => void;
+export type { Message };
+export type MessagesListener = (messages: Array<Message>) => void;
 export type TypingListener = (user: string) => void;
 
 /** Everything the chat needs from a backend. Firestore filled it in 2019. */
 export interface MessageStore {
-    read(): Message[];
+    open(user: string): void;
+    read(): Array<Message>;
     subscribe(listener: MessagesListener): () => void;
     add(user: string, body: string): void;
     remove(id: string): void;
-    announceTyping(user: string): void;
+    forget(): void;
     onTyping(listener: TypingListener): () => void;
 }
